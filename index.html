@@ -178,19 +178,17 @@ form.no .hideIfNo{display:none}
   </div>
 </div>
 
-<audio id="bgm" src="assets/music.mp3" loop preload="none"></audio>
-<div id="spHost" aria-hidden="true"><div id="spSlot"></div></div>
-<button id="musicBtn" aria-label="Pause music" aria-pressed="true"><span class="eq"><i></i><i></i><i></i></span><span class="ml">Music</span></button>
+<audio id="bgm" src="assets/neelashalabame-loop.mp3" loop preload="metadata"></audio>
+<button id="musicBtn" aria-label="Play music" aria-pressed="false" title="Play or pause music"><span class="eq"><i></i><i></i><i></i></span></button>
 <style>
-#musicBtn{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:45;display:none;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;border-radius:999px;border:1px solid rgba(231,203,133,.6);background:rgba(46,8,16,.72);backdrop-filter:blur(6px);color:#f3e3c3;font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
+#musicBtn{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:45;display:none;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(231,203,133,.72);background:rgba(46,8,16,.78);backdrop-filter:blur(6px);color:#f3e3c3;cursor:pointer;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
 body.entered #musicBtn{display:inline-flex;animation:fup .8s 1.2s both}
 #musicBtn:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
-#musicBtn .eq{display:flex;align-items:flex-end;gap:2px;height:14px}
-#musicBtn .eq i{width:3px;height:4px;border-radius:2px;background:var(--gold2)}
+#musicBtn .eq{display:flex;align-items:flex-end;gap:3px;height:16px}
+#musicBtn .eq i{width:3px;height:5px;border-radius:2px;background:var(--gold2)}
 #musicBtn[aria-pressed="true"] .eq i{animation:eq 1s ease-in-out infinite}
 #musicBtn .eq i:nth-child(2){animation-delay:-.35s}#musicBtn .eq i:nth-child(3){animation-delay:-.7s}
-@keyframes eq{0%,100%{height:4px}50%{height:14px}}
-#spHost{position:fixed;left:-10000px;top:0;width:300px;height:80px;overflow:hidden;opacity:0;pointer-events:none}
+@keyframes eq{0%,100%{height:4px}50%{height:15px}}
 </style>
 <style>
 #jas{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
@@ -598,111 +596,33 @@ body.entered .hero .txt>:nth-child(1){animation-delay:.45s}body.entered .hero .t
     g.innerHTML = s;
   }
 
-  // ---- Background music: assets/music.mp3 if present, otherwise a gentle generated
-  // tanpura drone with a bansuri-style melody in raga Mohanam ----
-  const Music = (() => {
-    const el = document.getElementById('bgm'); let useFile = true, ctx, master, bus, timer, t0, nextT = 0, idx = 0, on = false;
-    el.addEventListener('error', () => { useFile = false; if (on) startSynth(); });
-    const SA = 146.83; // D
-    const deg = [1, 9/8, 5/4, 3/2, 5/3, 2, 9/4, 5/2]; // S R G P D S' R' G'
-    // [degree index, beats]
-    const tune = [[3,2],[4,1],[2,1],[3,4],[2,1],[1,1],[0,1],[1,1],[2,4],[3,1],[4,1],[5,2],[4,1],[3,1],[2,4],[1,1],[2,1],[3,2],[2,1],[1,1],[0,6],
-      [5,2],[6,1],[5,1],[4,4],[3,1],[4,1],[5,1],[4,1],[3,4],[2,1],[3,1],[4,2],[3,1],[2,1],[1,2],[2,1],[1,1],[0,8]];
-    const beat = 0.86;
-    function initCtx() {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-      bus = ctx.createGain();
-      const len = ctx.sampleRate * 3.4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
-      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8); }
-      const conv = ctx.createConvolver(); conv.buffer = ir;
-      const wet = ctx.createGain(); wet.gain.value = .42; const dry = ctx.createGain(); dry.gain.value = .7;
-      bus.connect(dry).connect(master); bus.connect(conv).connect(wet).connect(master);
-    }
-    function pluck(f, t, g) {
-      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), e = ctx.createGain();
-      o1.type = 'sawtooth'; o2.type = 'sawtooth'; o1.frequency.value = f; o2.frequency.value = f * 1.003;
-      lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(f * 9, t); lp.frequency.exponentialRampToValueAtTime(f * 2.2, t + 2.8);
-      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + .03); e.gain.exponentialRampToValueAtTime(.0005, t + 4.2);
-      o1.connect(lp); o2.connect(lp); lp.connect(e).connect(bus); o1.start(t); o2.start(t); o1.stop(t + 4.3); o2.stop(t + 4.3);
-    }
-    function flute(f, t, dur) {
-      const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain(), e = ctx.createGain(), vib = ctx.createOscillator(), vg = ctx.createGain();
-      o.type = 'sine'; o2.type = 'triangle'; o.frequency.setValueAtTime(f * .985, t); o.frequency.setTargetAtTime(f, t, .06);
-      o2.frequency.setValueAtTime(f * 2 * .985, t); o2.frequency.setTargetAtTime(f * 2, t, .06); g2.gain.value = .08;
-      vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * .006, t + Math.min(dur, 1.2));
-      vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
-      const a = .1, r = Math.min(.5, dur * .4);
-      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.085, t + a); e.gain.setValueAtTime(.085, t + dur - r); e.gain.linearRampToValueAtTime(0, t + dur + .05);
-      o.connect(e); o2.connect(g2).connect(e); e.connect(bus);
-      // breath
-      const nb = ctx.createBuffer(1, ctx.sampleRate * .25, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-      const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain(); n.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = f * 3; bp.Q.value = 1.4;
-      ng.gain.setValueAtTime(.02, t); ng.gain.exponentialRampToValueAtTime(.0005, t + .22); n.connect(bp).connect(ng).connect(bus); n.start(t);
-      [o, o2, vib].forEach(x => { x.start(t); x.stop(t + dur + .1); });
-    }
-    let tanT = 0, tanI = 0;
-    function schedule() {
-      const ahead = ctx.currentTime + 1.2;
-      while (tanT < ahead) { const fs = [SA * .75, SA, SA, SA / 2]; pluck(fs[tanI % 4], tanT, tanI % 4 === 3 ? .06 : .045); tanT += 1.05; tanI++; }
-      while (nextT < ahead) { const [d, b] = tune[idx % tune.length]; flute(SA * 2 * deg[d], nextT, b * beat * .96); nextT += b * beat; idx++; if (idx % tune.length === 0) nextT += beat * 2; }
-    }
-    function startSynth() {
-      if (!ctx) initCtx();
-      ctx.resume(); const now = ctx.currentTime;
-      if (!nextT || nextT < now) { tanT = now + .1; nextT = now + 2.2; }
-      master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(.55, now + 3);
-      clearInterval(timer); timer = setInterval(schedule, 250); schedule();
-    }
-    function stopSynth() { if (!ctx) return; const now = ctx.currentTime; master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(0, now + .8); clearInterval(timer); setTimeout(() => { if (!on) ctx.suspend(); }, 900); }
-    return {
-      play() { on = true; if (!ctx) initCtx(); ctx.resume(); if (useFile) { el.volume = .7; el.play().catch(() => { useFile = false; startSynth(); }); } else startSynth(); },
-      pause() { on = false; if (useFile && !el.paused) el.pause(); stopSynth(); },
-      prime() { if (!ctx) initCtx(); ctx.resume(); },
-      get on() { return on; }
-    };
-  })();
-  // ---- Spotify playlist (paste your playlist link; leave empty to use the music above) ----
-  // Plays through a hidden Spotify player controlled by the Music button.
-  const SPOTIFY_PLAYLIST = 'https://open.spotify.com/playlist/2XXz16z5IVHOQR4OUgdVuj';
-  const spId = (SPOTIFY_PLAYLIST.match(/playlist[/:]([A-Za-z0-9]+)/) || [])[1];
-  let sp = null, spPlaying = false, spReady = false, spWant = false, spFallback = false, spStarted = false, spPreview = false;
-  function useBackup() { if (spFallback && Music.on) return; spFallback = true; if (sp) { try { sp.pause(); } catch (e) {} } Music.play(); setBtn(true); }
+  // ---- Local MP3 background music: starts when the visitor opens the invitation ----
+  const bgm = document.getElementById('bgm');
   const mBtn = document.getElementById('musicBtn');
-  const setBtn = on => { mBtn.setAttribute('aria-pressed', String(on)); mBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music'); };
-  if (spId) {
-    window.onSpotifyIframeApiReady = api => {
-      api.createController(document.getElementById('spSlot'), { uri: 'spotify:playlist:' + spId, width: 300, height: 80 }, ctl => {
-        sp = ctl;
-        ctl.addListener('ready', () => { spReady = true; if (spWant) ctl.play(); });
-        ctl.addListener('playback_update', e => {
-          const d = e.data || {};
-          spPlaying = !d.isPaused;
-          if (spPlaying || d.isBuffering) spStarted = true;
-          // Logged-out listeners only get 30-second previews that start mid-song:
-          // switch to the full-length backup music instead.
-          if (!spFallback && spPlaying && d.duration && d.duration <= 31000) { spPreview = true; useBackup(); return; }
-          // never let Spotify and the backup music play together
-          if (spFallback && spPlaying) { ctl.pause(); return; }
-          if (!spFallback) setBtn(spPlaying);
-        });
-      });
-    };
-    const tag = document.createElement('script'); tag.src = 'https://open.spotify.com/embed/iframe-api/v1'; tag.async = true;
-    tag.onerror = () => { if (spWant) useBackup(); else spFallback = true; };
-    document.head.appendChild(tag);
+  const setMusicButton = playing => {
+    mBtn.setAttribute('aria-pressed', String(playing));
+    mBtn.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
+    mBtn.title = playing ? 'Pause music' : 'Play music';
+  };
+  async function startMusic() {
+    try {
+      bgm.volume = 0.72;
+      if (bgm.ended) bgm.currentTime = 0;
+      await bgm.play();
+      setMusicButton(true);
+    } catch (err) {
+      setMusicButton(false);
+    }
   }
-  function startMusic() {
-    if (!spId) { Music.play(); setBtn(true); return; }
-    spWant = true; if (sp && spReady) sp.play();
-    // if Spotify can't start (blocked or unavailable), use the composed music instead
-    Music.prime && Music.prime();
-    setTimeout(() => { if (!spStarted) useBackup(); }, 5000);
+  function pauseMusic() {
+    bgm.pause();
+    setMusicButton(false);
   }
+  bgm.addEventListener('play', () => setMusicButton(true));
+  bgm.addEventListener('pause', () => setMusicButton(false));
   mBtn.addEventListener('click', () => {
-    if (spId && !spFallback && sp) { sp.togglePlay(); return; }
-    if (Music.on) { Music.pause(); mBtn.setAttribute('aria-pressed', 'false'); mBtn.setAttribute('aria-label', 'Play music'); }
-    else { Music.play(); mBtn.setAttribute('aria-pressed', 'true'); mBtn.setAttribute('aria-label', 'Pause music'); }
+    if (bgm.paused) startMusic();
+    else pauseMusic();
   });
 
   // Opening: split card with the A&A seal
