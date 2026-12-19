@@ -304,10 +304,10 @@ body.entered .hero .txt>:nth-child(1){animation-delay:.45s}body.entered .hero .t
 <!-- ============ EVENT 1: GURUVAYOOR KALYANAM ============ -->
 <style>
 .gk{position:relative;min-height:100svh;display:flex;justify-content:center;align-items:flex-start;padding:7svh 16px 46svh;overflow:hidden;background:#743022}
-.gk .bgz{position:absolute;inset:0;background-image:url("./assets/guruvayoor-background-wide.jpg");background-position:center;background-size:cover;background-repeat:no-repeat;transform:none;will-change:auto}
-.gk::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(42,12,10,.08),rgba(42,12,10,0) 24%,rgba(42,12,10,0) 76%,rgba(42,12,10,.08));pointer-events:none}
+.gk .bgz{position:absolute;inset:0;background-image:url("./assets/guruvayoor-background.webp");background-position:center center;background-size:cover;background-repeat:no-repeat;background-color:#743022;transform:none;will-change:auto}
+.gk::before{content:"";position:absolute;inset:0;z-index:1;background:transparent;pointer-events:none}
 @media(max-width:768px){
-  .gk .bgz{background-image:url("./assets/guruvayoor-background.jpg");background-size:auto 100%;background-position:center;background-color:#743022}
+  .gk .bgz{background-size:cover;background-position:center center}
 }
 .gkc{position:relative;z-index:2;max-width:420px;width:100%;margin:0 auto;text-align:center;background:rgba(255,247,234,.82);backdrop-filter:blur(3px);border:1px solid var(--gold2);border-radius:18px;padding:20px 20px 18px;box-shadow:0 30px 60px -30px rgba(62,13,23,.6)}
 .gkc .k{font:600 11px/1.5 var(--sans);letter-spacing:.2em;color:var(--gold)}
