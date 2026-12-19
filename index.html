@@ -1441,5 +1441,35 @@ footer.close .made {
 }
 </style>
 
+
+
+<style>
+/* Mobile Safari fix: prevent the fixed body background from exposing white
+   during scroll, and keep the Meet the Couple section on the same ivory paper. */
+html,
+body {
+  background-color: var(--paper) !important;
+}
+
+body {
+  background-attachment: scroll !important;
+  background-repeat: repeat, no-repeat, no-repeat !important;
+}
+
+/* Paint the paper texture directly on this section so it remains continuous
+   even while iOS Safari repaints the page during scrolling. */
+#couple {
+  background-color: var(--paper) !important;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(151,112,61,.105) .8px, transparent 1.35px),
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.72), transparent 62%),
+    linear-gradient(135deg, rgba(184,134,47,.035), transparent 48%, rgba(110,27,42,.025)) !important;
+  background-size: 30px 30px, 100% 680px, 100% 100% !important;
+  background-position: 0 0, center top, center top !important;
+  background-repeat: repeat, no-repeat, no-repeat !important;
+  background-attachment: scroll !important;
+}
+</style>
+
 </body>
 </html>
