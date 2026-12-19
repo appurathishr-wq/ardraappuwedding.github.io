@@ -303,6 +303,19 @@ body.entered .hero .txt>:nth-child(1){animation-delay:.45s}body.entered .hero .t
 
 <!-- ============ EVENT 1: GURUVAYOOR KALYANAM ============ -->
 <style>
+#guruvayoor-section {
+    background-image:
+        linear-gradient(
+            rgba(35, 12, 12, 0.12),
+            rgba(35, 12, 12, 0.12)
+        ),
+        url("./assets/guruvayoor-background.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
 .gk{position:relative;min-height:100svh;display:flex;justify-content:center;align-items:flex-start;padding:7svh 16px 46svh;overflow:hidden}
 .bgz{position:absolute;inset:0;background-position:center bottom;background-size:cover;background-repeat:no-repeat;transform:translateY(var(--py,0)) scale(var(--z,1));transform-origin:50% 100%;will-change:transform}
 .gk::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,var(--paper) 0%,rgba(251,237,217,0) 9%,rgba(251,237,217,0) 92%,var(--paper) 100%)}
@@ -323,8 +336,8 @@ body.entered .hero .txt>:nth-child(1){animation-delay:.45s}body.entered .hero .t
 .cal{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:18px;padding:0 22px;border-radius:999px;border:1px solid var(--gold);color:var(--wine);text-decoration:none;font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase}
 .cal:hover,.cal:focus-visible{background:#f3e3c3}
 </style>
-<section class="gk" id="guruvayoor" role="img" aria-label="Appu and Ardra at Guruvayoor temple">
-  <div class="bgz" data-zoom=".16" style="background-image:url(assets/guruvayoor-v2.webp)"></div>
+<section class="gk" id="guruvayoor-section" role="img" aria-label="Appu and Ardra at Guruvayoor temple">
+  <div class="bgz" data-zoom=".16"></div>
   <div class="gkc rev">
     <p class="k">TWO HEARTS · ONE BEAUTIFUL BEGINNING</p>
     <h2><span>ഗുരുവായൂർ കല്യാണം</span></h2>
