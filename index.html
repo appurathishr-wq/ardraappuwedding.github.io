@@ -530,7 +530,7 @@ body.scrolled .hero .scroll-cue {opacity:0;pointer-events:none}
     </div>
     <div class="duo">
       <article class="pc rev">
-        <div class="arch"><span class="ph"><img src="assets/appu-circle-enhanced.webp" alt="Appu Rathish" loading="lazy" data-zoom=".95"></span></div>
+        <div class="arch"><span class="ph"><img src="assets/appu-circle-enhanced.webp" alt="Appu Rathish" loading="lazy"></span></div>
         <p class="role">THE GROOM</p>
         <h3>Appu Rathish</h3>
         <p class="bio">An IT professional by career, a singer at heart, and a true foodie who believes that life's happiest moments are best enjoyed with good music and great food.</p>
@@ -1468,6 +1468,12 @@ body {
   background-position: 0 0, center top, center top !important;
   background-repeat: repeat, no-repeat, no-repeat !important;
   background-attachment: scroll !important;
+}
+
+/* Keep the portrait photographs at their authored crop; do not enlarge on scroll. */
+#couple .arch img {
+  transform: none !important;
+  object-fit: cover;
 }
 </style>
 
